@@ -31,6 +31,14 @@ def test_argument_order_and_spacing_do_not_hide_a_loop():
     assert run_loop(USER, llm).status == "loop_detected"
 
 
+def test_invalid_arguments_are_also_canonicalized_for_loop_detection():
+    llm = ScriptedLLM(
+        call("get_order", '{"order_id":"SM1024", "extra":true}'),
+        call("get_order", '{"extra": true, "order_id": "SM1024"}'),
+    )
+    assert run_loop(USER, llm, max_repeats=1).status == "loop_detected"
+
+
 def test_different_calls_end_at_the_step_budget():
     calls = [call("get_order", {"order_id": f"SM{i:04d}"}) for i in range(10)]
     llm = ScriptedLLM(*calls)

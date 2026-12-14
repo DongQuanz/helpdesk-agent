@@ -72,7 +72,9 @@ def check_stock(product: str, size: str | None = None) -> dict:
     return {
         "products": [
             {"sku": p["sku"], "name": p["name"], "price_vnd": p["price_vnd"], "size": size,
-             "quantity": p["stock"].get(size, 0), "availability": _availability(p, size)}
+             "quantity": p["stock"].get(size, 0), "offered_sizes": list(p["stock"]),
+             "in_stock_sizes": [s for s, quantity in p["stock"].items() if quantity],
+             "availability": _availability(p, size)}
             for p in found
         ]
     }
@@ -82,7 +84,8 @@ def _availability(product: dict, size: str) -> str:
     """Nói thẳng bằng lời, vì model dễ hiểu nhầm quantity = 0 luôn là hết hàng."""
     if size not in product["stock"]:
         in_stock = ", ".join(s for s, quantity in product["stock"].items() if quantity) or "không có"
-        return f"mẫu này không sản xuất size {size}; các size đang còn hàng: {in_stock}"
+        offered = ", ".join(product["stock"])
+        return f"mẫu này không sản xuất size {size}; các size sản xuất: {offered}; các size đang còn hàng: {in_stock}"
     return "còn hàng" if product["stock"][size] else "tạm hết hàng"
 
 

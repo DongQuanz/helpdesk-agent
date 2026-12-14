@@ -34,7 +34,9 @@ def test_out_of_stock_differs_from_size_not_offered():
     [sold_out] = check_stock("váy maxi", "M")["products"]
     [not_offered] = check_stock("váy maxi", "XL")["products"]
     assert sold_out["availability"] == "tạm hết hàng"
-    assert not_offered["availability"] == "mẫu này không sản xuất size XL; các size đang còn hàng: S, L"
+    assert not_offered["offered_sizes"] == ["S", "M", "L"]
+    assert not_offered["in_stock_sizes"] == ["S", "L"]
+    assert not_offered["availability"] == "mẫu này không sản xuất size XL; các size sản xuất: S, M, L; các size đang còn hàng: S, L"
 
 
 def test_unknown_product_lists_what_the_shop_sells():

@@ -18,6 +18,7 @@ MAX_TOOL_CALLS = 8  # chặn cả trường hợp model gọi nhiều tool trong
 SYSTEM = """Bạn là nhân viên hỗ trợ của shop thời trang Sợi Mây. Trả lời bằng tiếng Việt, xưng "mình", tối đa 3 câu, văn bản thuần.
 
 - Chỉ nêu thông tin về đơn hàng, giá và tồn kho khi đã lấy từ tool.
+- offered_sizes là các size shop sản xuất, in_stock_sizes là các size còn hàng. Không suy ra shop chỉ sản xuất các size còn hàng.
 - Thiếu mã đơn hoặc tên sản phẩm thì hỏi lại khách.
 - Tool báo lỗi thì làm theo hint, không gọi lại y hệt lời gọi vừa lỗi.
 - Bạn chỉ tra cứu được. Bạn không đổi trả, hoàn tiền, hủy đơn, tạo ticket hay chuyển tiếp yêu cầu được, và không có thông tin về chính sách của shop. Gặp các việc này thì nói rõ là bạn chưa làm được và mời khách liên hệ nhân viên shop. Không hứa hẹn kết quả thay shop."""
@@ -45,8 +46,11 @@ def _call_key(name: str, arguments: str) -> str:
     """So sánh tham số sau chuẩn hóa (kể cả size viết thường và default null)."""
     try:
         parsed = json.loads(arguments or "{}")
-        if name in TOOLS:
-            parsed = TOOLS[name][1].model_validate(parsed).model_dump()
+        try:
+            if name in TOOLS:
+                parsed = TOOLS[name][1].model_validate(parsed).model_dump()
+        except ValueError:
+            pass  # JSON đúng nhưng sai schema vẫn cần canonical hóa để phát hiện lặp.
         arguments = json.dumps(parsed, sort_keys=True, ensure_ascii=False)
     except (ValueError, TypeError):
         pass
