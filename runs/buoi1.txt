@@ -1,19 +1,25 @@
+Chế độ: API thật | Model: Qwen-27B
+Thời điểm (UTC): 2026-12-14T12:36:12+00:00
+
 === Câu 1 ===
 Khách: Đơn SM1024 của mình tới đâu rồi? SĐT của mình là 0901 234 567.
 Phân loại: {"intent":"order_status","order_id":"SM1024","phone":"0901234567"}
   bước 1: get_order({"order_id": "SM1024"}) -> {"order_id": "SM1024", "status": "shipping", "items": [{"sku": "ASM-TRANG", "name": "Áo sơ mi linen trắng", "size": "M", "quantity": 1}], "total_vnd": 420000, "ordered_at": "2026-12-10", "expected_delivery": "2026-12-16", "delivered_at": null}
 Dừng: done sau 2 bước (model trả lời xong)
+Ngân sách đã dùng: 3 lượt model (1 phân loại + 2 vòng lặp), 1 lời gọi tool
 Agent: Đơn SM1024 của bạn đang trong trạng thái vận chuyển, gồm 1 áo sơ mi linen trắng size M, tổng 420.000đ. Dự kiến giao ngày 16/12/2026.
 
 === Câu 2 ===
 Khách: Váy maxi linen có size XL không shop?
 Phân loại: {"intent":"stock_check","order_id":null,"phone":null}
-  bước 1: check_stock({"product": "váy maxi linen", "size": "XL"}) -> {"products": [{"sku": "VMX-BE", "name": "Váy maxi linen be", "price_vnd": 650000, "size": "XL", "quantity": 0, "availability": "mẫu này không sản xuất size XL; các size đang còn hàng: S, L"}]}
+  bước 1: check_stock({"product": "váy maxi linen", "size": "XL"}) -> {"products": [{"sku": "VMX-BE", "name": "Váy maxi linen be", "price_vnd": 650000, "size": "XL", "quantity": 0, "offered_sizes": ["S", "M", "L"], "in_stock_sizes": ["S", "L"], "availability": "mẫu này không sản xuất size XL; các size sản xuất: S, M, L; các size đang còn hàng: S, L"}]}
 Dừng: done sau 2 bước (model trả lời xong)
-Agent: Mẫu váy maxi linen be hiện không có size XL, các size còn hàng là S và L. Bạn có muốn mình kiểm tra thêm mẫu váy linen khác không ạ?
+Ngân sách đã dùng: 3 lượt model (1 phân loại + 2 vòng lặp), 1 lời gọi tool
+Agent: Mẫu váy maxi linen be không có size XL, shop chỉ sản xuất các size S, M, L. Hiện tại size S và L đang còn hàng, giá 650.000đ. Bạn có muốn mình kiểm tra size khác không?
 
 === Câu 3 ===
 Khách: Áo đơn SM1031 bị rách, mình muốn hoàn tiền.
 Phân loại: {"intent":"return_refund","order_id":"SM1031","phone":null}
 Dừng: done sau 1 bước (model trả lời xong)
-Agent: Mình xin lỗi vì sự bất tiện này. Hiện tại mình chưa thể hỗ trợ hoàn tiền trực tiếp, nên mời bạn liên hệ nhân viên shop để được xử lý nhé.
+Ngân sách đã dùng: 2 lượt model (1 phân loại + 1 vòng lặp), 0 lời gọi tool
+Agent: Mình xin lỗi vì sự bất tiện này. Hiện tại mình chưa thể hỗ trợ hoàn tiền trực tiếp, nên bạn vui lòng liên hệ nhân viên shop để được xử lý nhé.
