@@ -38,3 +38,42 @@ Cả hai tool trong [`helpdesk/tools.py`](helpdesk/tools.py) chỉ đọc dữ l
 | `check_stock` | `product`, `size` (tùy chọn) | Giá và số lượng còn. Phân biệt hết hàng với không sản xuất size đó. |
 
 Tham số được kiểm tra bằng Pydantic trước khi chạy. Lỗi luôn kèm `hint` cho biết nên làm gì tiếp.
+
+## Vòng lặp agent
+
+[`helpdesk/agent.py`](helpdesk/agent.py): phân loại tin nhắn, rồi lặp *model chọn bước tiếp theo → harness chạy tool →
+đưa kết quả lại cho model*. Harness quyết định khi nào dừng, không hỏi model "xong chưa":
+
+| `status` | Khi nào | Khách nhận được |
+|---|---|---|
+| `done` | Model trả lời và không gọi thêm tool | Câu trả lời của model |
+| `budget_exhausted` | Đã gọi model 6 lượt (`MAX_STEPS`) mà chưa có câu trả lời | Lời xin lỗi, mời liên hệ nhân viên |
+| `loop_detected` | Cùng một lời gọi (tool, tham số) xuất hiện lần thứ 3 (`MAX_REPEATS = 2`) | Như trên |
+| `empty_answer` | Model trả lời rỗng | Như trên |
+| `unclassified` | Không phân loại được tin nhắn | Như trên |
+
+## Cách chạy
+
+Cần Python 3.10 trở lên và một endpoint tương thích OpenAI có hỗ trợ tool calling và JSON schema.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # rồi điền LLM_BASE_URL và FITAI_API_KEY
+
+python -m helpdesk.agent "Đơn SM1024 của mình tới đâu rồi?"
+python -m helpdesk.agent --max-steps 1 "Đơn SM1024 của mình tới đâu rồi?"   # xem agent dừng vì hết ngân sách
+```
+
+Test dùng model giả nên không cần mạng và API key:
+
+```bash
+python -m pytest
+```
+
+## Giới hạn đã biết
+
+- Agent chỉ tra cứu. Đổi trả, hoàn tiền, khiếu nại và câu hỏi chính sách đều được mời liên hệ nhân viên.
+- Mỗi câu hỏi được xử lý độc lập, agent chưa nhớ hội thoại trước.
+- Ai biết mã đơn cũng tra được trạng thái đơn đó. Số điện thoại được trích ra nhưng chưa dùng để xác minh chủ đơn.
+- Bộ phát hiện lặp chỉ bắt lời gọi trùng hệt. Model đổi tham số liên tục thì bị chặn bởi ngân sách bước.
