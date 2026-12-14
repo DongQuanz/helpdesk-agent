@@ -65,6 +65,12 @@ python -m helpdesk.agent "Đơn SM1024 của mình tới đâu rồi?"
 python -m helpdesk.agent --max-steps 1 "Đơn SM1024 của mình tới đâu rồi?"   # xem agent dừng vì hết ngân sách
 ```
 
+Chạy lại 3 câu hỏi mẫu, output lưu ở [`runs/buoi1.txt`](runs/buoi1.txt):
+
+```bash
+python run_samples.py
+```
+
 Test dùng model giả nên không cần mạng và API key:
 
 ```bash
