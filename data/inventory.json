@@ -1,0 +1,6 @@
+[
+  {"sku": "ASM-TRANG", "name": "Áo sơ mi linen trắng", "price_vnd": 420000, "stock": {"S": 5, "M": 3, "L": 0, "XL": 2}},
+  {"sku": "ASM-XANH", "name": "Áo sơ mi linen xanh", "price_vnd": 420000, "stock": {"S": 0, "M": 4, "L": 6, "XL": 0}},
+  {"sku": "VMX-BE", "name": "Váy maxi linen be", "price_vnd": 650000, "stock": {"S": 2, "M": 0, "L": 1}},
+  {"sku": "QOR-DEN", "name": "Quần ống rộng linen đen", "price_vnd": 460000, "stock": {"S": 8, "M": 7, "L": 3}}
+]

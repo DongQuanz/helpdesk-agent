@@ -1,0 +1,45 @@
+[
+  {
+    "order_id": "SM1024",
+    "customer": {"name": "Nguyễn Minh Anh", "phone": "0901234567"},
+    "status": "shipping",
+    "items": [{"sku": "ASM-TRANG", "name": "Áo sơ mi linen trắng", "size": "M", "quantity": 1}],
+    "total_vnd": 420000,
+    "ordered_at": "2026-12-10",
+    "expected_delivery": "2026-12-16",
+    "delivered_at": null
+  },
+  {
+    "order_id": "SM1031",
+    "customer": {"name": "Trần Quốc Bảo", "phone": "0912345678"},
+    "status": "delivered",
+    "items": [{"sku": "ASM-XANH", "name": "Áo sơ mi linen xanh", "size": "L", "quantity": 1}],
+    "total_vnd": 420000,
+    "ordered_at": "2026-12-05",
+    "expected_delivery": "2026-12-10",
+    "delivered_at": "2026-12-09"
+  },
+  {
+    "order_id": "SM1047",
+    "customer": {"name": "Lê Thu Hà", "phone": "0987654321"},
+    "status": "processing",
+    "items": [
+      {"sku": "VMX-BE", "name": "Váy maxi linen be", "size": "S", "quantity": 1},
+      {"sku": "QOR-DEN", "name": "Quần ống rộng linen đen", "size": "S", "quantity": 2}
+    ],
+    "total_vnd": 1570000,
+    "ordered_at": "2026-12-13",
+    "expected_delivery": "2026-12-19",
+    "delivered_at": null
+  },
+  {
+    "order_id": "SM1052",
+    "customer": {"name": "Phạm Gia Huy", "phone": "0938111222"},
+    "status": "cancelled",
+    "items": [{"sku": "QOR-DEN", "name": "Quần ống rộng linen đen", "size": "L", "quantity": 1}],
+    "total_vnd": 460000,
+    "ordered_at": "2026-12-11",
+    "expected_delivery": null,
+    "delivered_at": null
+  }
+]

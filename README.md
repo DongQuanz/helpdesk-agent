@@ -27,3 +27,14 @@ Tin nhắn không thuộc năm loại trên được xếp vào `other`.
 
 Output sai schema, hoặc có mã đơn hay số điện thoại không nằm trong tin nhắn, sẽ được gửi lại cho model
 kèm thông báo lỗi để sửa một lần. Vẫn sai thì báo lỗi chứ không đoán.
+
+## Tool
+
+Cả hai tool trong [`helpdesk/tools.py`](helpdesk/tools.py) chỉ đọc dữ liệu giả ở [`data/`](data/), không ghi gì.
+
+| Tool | Tham số | Trả về |
+|---|---|---|
+| `get_order` | `order_id` | Trạng thái, sản phẩm, ngày giao. Không trả tên và số điện thoại của khách. |
+| `check_stock` | `product`, `size` (tùy chọn) | Giá và số lượng còn. Phân biệt hết hàng với không sản xuất size đó. |
+
+Tham số được kiểm tra bằng Pydantic trước khi chạy. Lỗi luôn kèm `hint` cho biết nên làm gì tiếp.
