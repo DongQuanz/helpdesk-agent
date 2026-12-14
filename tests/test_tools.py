@@ -25,6 +25,11 @@ def test_check_stock_ignores_accents_and_returns_every_match():
     assert len(check_stock("ao so mi")["products"]) == 2
 
 
+def test_stock_search_accepts_punctuation_and_lowercase_size():
+    [product] = check_stock("  Áo, sơ mi trắng!  ", " m ")["products"]
+    assert product["quantity"] == 3 and product["size"] == "M"
+
+
 def test_out_of_stock_differs_from_size_not_offered():
     [sold_out] = check_stock("váy maxi", "M")["products"]
     [not_offered] = check_stock("váy maxi", "XL")["products"]
@@ -42,6 +47,8 @@ def test_unknown_product_lists_what_the_shop_sells():
     ("get_order", "{}"),
     ("get_order", '{"order_id": "1024"}'),
     ("check_stock", '{"product": "áo", "size": "XXL"}'),
+    ("check_stock", '{"product": "   "}'),
+    ("check_stock", '{"product": "?!"}'),
 ])
 def test_bad_calls_return_error_and_hint(name, arguments):
     result = run_tool(name, arguments)

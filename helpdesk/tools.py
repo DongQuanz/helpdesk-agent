@@ -4,24 +4,37 @@ Mọi tool trả về dict. Khi không có kết quả, dict có "error" và "hi
 để model không gọi lại y hệt lời gọi vừa hỏng.
 """
 import json
+import re
 import unicodedata
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 class GetOrderArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    order_id: str = Field(pattern=r"^SM\d{4}$", description="Mã đơn gồm SM và 4 chữ số, ví dụ SM1024")
+    order_id: str = Field(pattern=r"^SM[0-9]{4}$", description="Mã đơn gồm SM và 4 chữ số, ví dụ SM1024")
 
 
 class CheckStockArgs(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     product: str = Field(min_length=2, description="Tên sản phẩm, có thể kèm màu, ví dụ 'áo sơ mi trắng'")
     size: Literal["S", "M", "L", "XL"] | None = Field(None, description="Bỏ trống nếu khách không hỏi size cụ thể")
+
+    @field_validator("product")
+    @classmethod
+    def require_words(cls, value: str) -> str:
+        if not _words(value):
+            raise ValueError("Tên sản phẩm phải có chữ hoặc số")
+        return value
+
+    @field_validator("size", mode="before")
+    @classmethod
+    def normalize_size(cls, value):
+        return value.strip().upper() if isinstance(value, str) else value
 
 
 def _read(name: str) -> list[dict]:
@@ -31,7 +44,8 @@ def _read(name: str) -> list[dict]:
 def _words(text: str) -> set[str]:
     """Tách từ, bỏ dấu tiếng Việt, để 'ao so mi' khớp 'Áo sơ mi'."""
     text = unicodedata.normalize("NFD", text.lower().replace("đ", "d"))
-    return set("".join(c for c in text if not unicodedata.combining(c)).split())
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return set(re.findall(r"[a-z0-9]+", text))
 
 
 def get_order(order_id: str) -> dict:
@@ -43,12 +57,14 @@ def get_order(order_id: str) -> dict:
 
 
 def check_stock(product: str, size: str | None = None) -> dict:
+    args = CheckStockArgs(product=product, size=size)
+    product, size = args.product, args.size
     inventory = _read("inventory.json")
     found = [p for p in inventory if _words(product) <= _words(p["name"])]
     if not found:
         return {
             "error": f"Không có sản phẩm nào khớp '{product}'",
-            "hint": "Chọn tên trong available_products, hoặc báo khách là shop không bán sản phẩm này.",
+            "hint": "Nhờ khách xác nhận tên trong available_products; không tự chọn sản phẩm khác hay kết luận shop không bán chỉ vì tìm chưa khớp.",
             "available_products": [p["name"] for p in inventory],
         }
     if size is None:
