@@ -42,3 +42,24 @@ def test_classify_retries_with_the_error():
 def test_classify_rejects_values_not_in_the_message(invented):
     with pytest.raises(ValueError, match="không có trong tin nhắn"):
         classify("Đơn của mình tới đâu rồi?", ScriptedLLM(reply(**invented)))
+
+
+@pytest.mark.parametrize("message, fields", [
+    ("Số tham chiếu 1024", {"order_id": "SM1024"}),
+    ("Đơn XSM1024 hoặc SM10245", {"order_id": "SM1024"}),
+    ("SĐT 0901234567", {"order_id": "SM4567"}),
+    ("Mã tham chiếu 1901234567", {"phone": "0901234567"}),
+    ("SĐT 00901234567", {"phone": "0901234567"}),
+])
+def test_rejects_identifiers_embedded_in_other_values(message, fields):
+    with pytest.raises(ValueError, match="không có trong tin nhắn"):
+        classify(message, ScriptedLLM(reply(**fields)))
+
+
+@pytest.mark.parametrize("message", [
+    "Đơn #sm-1024, SĐT +84 (901) 234-567.",
+    "SM 1024 / 0901.234.567",
+])
+def test_grounding_accepts_complete_formatted_identifiers(message):
+    result = classify(message, ScriptedLLM(reply(order_id="SM1024", phone="0901234567")))
+    assert result.order_id == "SM1024" and result.phone == "0901234567"

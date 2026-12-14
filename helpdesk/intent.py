@@ -12,8 +12,8 @@ class CustomerRequest(BaseModel):
 
     intent: Literal["order_status", "stock_check", "return_refund", "policy_question", "complaint", "other"]
     # Không đặt default: model phải trả đủ ba field, thiếu thông tin thì ghi null.
-    order_id: str | None = Field(pattern=r"^SM\d{4}$")
-    phone: str | None = Field(pattern=r"^0\d{9}$")
+    order_id: str | None = Field(pattern=r"^SM[0-9]{4}$")
+    phone: str | None = Field(pattern=r"^0[0-9]{9}$")
 
     @field_validator("order_id", mode="before")
     @classmethod
@@ -45,16 +45,27 @@ Chỉ trích giá trị có trong tin nhắn, không có thì để null, không
 
 def _find_invented(request: CustomerRequest, message: str) -> str | None:
     """Schema chỉ kiểm tra cấu trúc, nên phải tự kiểm tra giá trị có thật sự nằm trong tin nhắn."""
-    digits = re.sub(r"[\s.\-()]", "", message)
-    if request.order_id and request.order_id[2:] not in digits:
+    orders = {
+        CustomerRequest.normalize_order_id(match.group())
+        for match in re.finditer(r"(?<!\w)SM[\s#-]*[0-9]{4}(?!\w)", message, re.IGNORECASE)
+    }
+    phones = {
+        CustomerRequest.normalize_phone(match.group())
+        for match in re.finditer(
+            r"(?<![\w+])(?:\+84|84|0)(?:[\s.()-]*[0-9]){9}(?![\s.()-]*[0-9])(?!\w)", message
+        )
+    }
+    if request.order_id and request.order_id not in orders:
         return f"order_id: {request.order_id} không có trong tin nhắn"
-    if request.phone and request.phone[1:] not in digits:
+    if request.phone and request.phone not in phones:
         return f"phone: {request.phone} không có trong tin nhắn"
     return None
 
 
 def classify(message: str, llm=chat, max_attempts: int = 2) -> CustomerRequest:
     """Phân loại một tin nhắn; output sai thì gửi lại lỗi cho model sửa, hết lượt thì báo lỗi."""
+    if max_attempts < 1:
+        raise ValueError("max_attempts phải lớn hơn 0")
     messages = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": message}]
     error = None
     for _ in range(max_attempts):
